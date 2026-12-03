@@ -1,4 +1,6 @@
 require("dotenv").config();
+// Node's c-ares resolver gets ECONNREFUSED on the default DNS for Atlas SRV lookups
+require("dns").setServers(["8.8.8.8", "1.1.1.1"]);
 const express = require("express");
 const passport = require("passport");
 const cors = require("cors");
@@ -15,8 +17,9 @@ const authenticateRoutes = require("./routes/authenticate.routes");
 const rateLimiter = require("./middleware/reteLimiter.middleware");
 const redisClient = require("./rateLimiter/redisClient");
 
+const dns = require('dns');
+dns.setServers(['8.8.8.8', '8.8.4.4']);
 require("./config/passport");
-
 const app = express();
 
 app.use(
@@ -49,13 +52,6 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
-// app.use(
-//   rateLimiter({
-//     windowSeconds: 60,
-//     maxRequests: 100,
-//   })
-// );
-
 const connectDB = require("./config/db");
 connectDB();
 
@@ -69,6 +65,13 @@ app.use("/api", userMediaRoutes);
 app.use("/api/profile", profileRoutes);
 
 app.listen(3000, () => console.log("Server running on 3000"));
+
+// app.use(
+//   rateLimiter({
+//     windowSeconds: 60,
+//     maxRequests: 100,
+//   })
+// );
 
 // Login Button
 // <button (click)="googleLogin()">Login with Google</button>
